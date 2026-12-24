@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Talash: search by meaning</title>
+<style>
+  :root {
+    --ground: #f3f7f6; --panel: #ffffff; --ink: #10211f; --soft: #52645f;
+    --line: #d3deda; --query: #c22f1c;
+    --latin: "Ubuntu Sans", Ubuntu, "Segoe UI", system-ui, sans-serif;
+    --urdu: "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.5 var(--latin); }
+  main { max-width: 1500px; margin: 0 auto; padding: 20px 32px 40px; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--query); outline-offset: 2px; }
+
+  header { display: flex; align-items: center; gap: 36px; }
+  h1 { margin: 0; font: 700 58px/1.9 "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif; }
+  .ask { flex: 1; min-width: 0; }
+  form { display: flex; border: 2px solid var(--ink); border-radius: 10px; background: var(--panel); overflow: hidden; }
+  form:focus-within { border-color: var(--query); }
+  #q { flex: 1; min-width: 0; border: 0; padding: 12px 18px; font: 22px/1.5 var(--latin), var(--urdu); background: none; outline: none; }
+  form button { border: 0; background: var(--ink); color: #fff; padding: 0 28px; font-weight: 600; cursor: pointer; }
+  .examples { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; color: var(--soft); }
+  .examples button { border: 0; background: none; padding: 2px 0; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; margin-top: 18px; align-items: start; }
+  h2 { margin: 0; font-size: 20px; line-height: 1.3; }
+  .head { min-height: 62px; }
+  .head p, .note { margin: 2px 0 0; color: var(--soft); font-size: 14px; }
+  .head select { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); padding: 2px 6px; }
+  ol { list-style: none; margin: 10px 0 0; padding: 0; }
+  li { border-top: 1px solid var(--line); padding: 10px 0 12px; }
+  li .text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0; }
+  li .text[dir=rtl] { font: 18px/1.75 var(--urdu); }
+  li .meta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 14px; color: var(--soft); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  li.found { border-top-color: var(--query); box-shadow: inset 4px 0 0 var(--query); padding-left: 16px; background: var(--panel); }
+  li.found .why { color: var(--query); font-weight: 600; }
+  .empty { border-top: 1px solid var(--line); padding: 14px 0; color: var(--soft); }
+
+  .map { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  canvas { display: block; width: 100%; height: 400px; cursor: grab; touch-action: none; }
+  canvas:active { cursor: grabbing; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; }
+  .legend svg { width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
+  .k { display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; align-items: center; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+  .k output { font-size: 28px; font-weight: 700; min-width: 5.2ch; font-variant-numeric: tabular-nums; }
+  .k input { width: 100%; accent-color: var(--query); }
+  .k .note { grid-column: 1 / -1; }
+  #tip { position: fixed; max-width: 320px; background: var(--ink); color: #fff; border-radius: 6px; padding: 8px 12px; font-size: 14px; pointer-events: none; }
+  @media (max-width: 1050px) { .stage { grid-template-columns: 1fr 1fr; } .map { grid-column: 1 / -1; grid-row: 1; } }
+  @media (max-width: 640px) { main { padding: 12px 16px 32px; } header { display: block; } h1 { font-size: 40px; line-height: 2.3; text-align: left; } .stage { grid-template-columns: minmax(0, 1fr); } canvas { height: 320px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 lang="ur" dir="rtl" aria-label="Talash">تلاش</h1>
+    <div class="ask">
+      <form id="form">
+        <input id="q" dir="auto" autocomplete="off" aria-label="Search in Urdu or Roman Urdu" placeholder="Search in Urdu or Roman Urdu" value="test series">
+        <button>Search</button>
+      </form>
+      <div class="examples" id="examples">Try</div>
+    </div>
+  </header>
+
+  <div class="stage">
+    <section>
+      <div class="head">
+        <h2>Keyword search</h2>
+        <p><label>Matches <select id="baseline">
+          <option value="plain">words as typed</option>
+          <option value="cleaned">cleaned words</option>
+        </select></label></p>
+      </div>
+      <div id="keyword" aria-live="polite"></div>
+    </section>
+    <section>
+      <div class="head">
+        <h2>LSA search</h2>
+        <p>Matches direction in concept space</p>
+      </div>
+      <div id="lsa" aria-live="polite"></div>
+    </section>
+    <section class="map">
+      <h2>400 documents in concept space</h2>
+      <p class="note">First 3 of <span id="dims"></span> directions. Drag to rotate.</p>
+      <canvas id="map" role="img" aria-label="3D map of documents, the query and its five closest documents. The same five are listed under LSA search."></canvas>
+      <div class="legend" id="legend"></div>
+      <div class="k">
+        <output id="kval" for="k"></output>
+        <input id="k" type="range" min="0" max="8" step="1" aria-label="Number of singular values kept">
+        <p class="note" id="kept"></p>
+      </div>
+    </section>
+  </div>
+</main>
+<div id="tip" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const K_STEPS = [3, 5, 10, 20, 50, 100, 200, 300, 400];
+const EXAMPLES = ["test series", "cricket match", "کتاب", "mausam", "university admission"];
+const QUERY = "#c22f1c";
+// Colour and shape both mark the topic, so it can be read without colour.
+const TOPICS = {
+  sports:     { color: "#2f7de0", shape: "circle" },
+  technology: { color: "#d98a00", shape: "square" },
+  education:  { color: "#0b7a55", shape: "triangle" },
+  weather:    { color: "#7a2f8f", shape: "diamond" },
+};
+// Corner points of each shape for a marker of radius 1 (the circle is drawn separately).
+const CORNERS = {
+  square: [[-.85, -.85], [.85, -.85], [.85, .85], [-.85, .85]],
+  triangle: [[0, -1.1], [1, .8], [-1, .8]],
+  diamond: [[0, -1.2], [1.1, 0], [0, 1.2], [-1.1, 0]],
+};
+
+let data = null, latest = 0;
+$("k").value = K_STEPS.indexOf(20);
+
+// ---------- Search ----------
+async function search() {
+  const k = K_STEPS[$("k").value], request = ++latest;
+  $("kval").textContent = "k = " + k;
+  const params = new URLSearchParams({ q: $("q").value, k, baseline: $("baseline").value });
+  let next;
+  try {
+    const response = await fetch("/api?" + params);
+    if (!response.ok) throw new Error(response.status);
+    next = await response.json();
+  } catch {
+    if (request === latest) $("kept").textContent = "No answer from app.py. Check that it is still running.";
+    return;
+  }
+  if (request !== latest) return;  // a newer search has already been sent
+  moveFrom = data && data.docs.map((d, j) => position(j));
+  moveStart = performance.now();
+  data = next;
+  $("dims").textContent = k;
+  $("kept").textContent = `Keeps ${k} of 400 singular values, ${Math.round(data.kept * 100)}% of their total squared size.`;
+  showList("keyword", data.keyword, "No document contains these words.");
+  showList("lsa", data.lsa, data.message || "No document points in this direction.");
+}
+
+function make(tag, className, text) {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;  // textContent, so document text is never run as HTML
+  return node;
+}
+
+function showList(id, results, emptyText) {
+  if (!results.length) {
+    $(id).replaceChildren(make("p", "empty", $("q").value.trim() ? emptyText : "Type a query to search."));
+    return;
+  }
+  const list = document.createElement("ol");
+  results.forEach((r, i) => {
+    const item = make("li", r.shared.length ? "" : "found", "");
+    const text = make("p", "text", r.text);
+    text.dir = /[\u0600-\u06ff]/.test(r.text) ? "rtl" : "ltr";
+    const meta = make("div", "meta", "");
+    meta.append(make("span", "", `${i + 1}. ${r.id}`), make("span", "", r.topic), make("span", "", r.score.toFixed(2)),
+      make("span", "why", r.shared.length ? "shares: " + r.shared.join(", ") : "shares no query word"));
+    item.append(text, meta);
+    list.append(item);
+  });
+  $(id).replaceChildren(list);
+}
+
+// ---------- Concept space map ----------
+const canvas = $("map"), ctx = canvas.getContext("2d");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let turn = 0.6, tilt = 0.35, drag = null, pointer = null, moveFrom = null, moveStart = 0, drawn = [];
+
+// Slide each document from its old place to its new one when k changes.
+function position(j) {
+  const to = data.docs[j].xyz;
+  const t = still || !moveFrom ? 1 : Math.min(1, (performance.now() - moveStart) / 600);
+  const ease = 1 - (1 - t) ** 3;
+  return t === 1 ? to : to.map((v, i) => moveFrom[j][i] + (v - moveFrom[j][i]) * ease);
+}
+
+// Two rotation matrices: first about the vertical axis (turn), then the horizontal one (tilt).
+function rotate([x, y, z]) {
+  const x1 = Math.cos(turn) * x + Math.sin(turn) * z;
+  const z1 = -Math.sin(turn) * x + Math.cos(turn) * z;
+  return [x1, Math.cos(tilt) * y - Math.sin(tilt) * z1, Math.sin(tilt) * y + Math.cos(tilt) * z1];
+}
+
+function marker(c, topic, x, y, r) {
+  c.beginPath();
+  if (topic.shape === "circle") c.arc(x, y, r, 0, 7);
+  else CORNERS[topic.shape].forEach(([dx, dy]) => c.lineTo(x + dx * r, y + dy * r));
+  c.closePath();
+}
+
+function draw() {
+  const w = canvas.clientWidth, h = canvas.clientHeight, ratio = devicePixelRatio || 1;
+  if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
+    canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
+  }
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const size = Math.min(w, h) * 0.46;
+  const screen = p => { const [x, y, z] = rotate(p); return [w / 2 + x * size, h / 2 - y * size, z]; };
+
+  // Every document is a unit vector, so its shadow in 3D lies inside this unit sphere.
+  ctx.strokeStyle = "#d3deda"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(w / 2, h / 2, size, 0, 7); ctx.stroke();
+  ctx.fillStyle = "#52645f"; ctx.font = "13px " + getComputedStyle(document.body).fontFamily;
+  [[1, 0, 0], [0, 1, 0], [0, 0, 1]].forEach((axis, i) => {
+    const [ax, ay] = screen(axis.map(v => -v)), [bx, by] = screen(axis);
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.fillText(i + 1, bx + 5, by - 5);
+  });
+
+  if (data) {
+    const rank = new Map(data.lsa.map((r, i) => [r.id, i + 1]));
+    drawn = data.docs.map((d, j) => { const [x, y, z] = screen(position(j)); return { d, x, y, z, rank: rank.get(d.id) }; });
+    drawn.sort((a, b) => a.z - b.z);  // far documents first, so near ones cover them
+    for (const p of drawn) {
+      ctx.globalAlpha = data.query_xyz && !p.rank ? 0.28 + 0.2 * (p.z + 1) : 0.9;
+      ctx.fillStyle = TOPICS[p.d.topic].color;
+      marker(ctx, TOPICS[p.d.topic], p.x, p.y, p.rank ? 7 : 4.5); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (data.query_xyz) {
+      const [qx, qy] = screen(data.query_xyz);
+      ctx.strokeStyle = QUERY; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(w / 2, h / 2); ctx.lineTo(qx, qy); ctx.stroke();
+      ctx.lineWidth = 2;
+      for (const p of drawn) if (p.rank) { ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, 7); ctx.stroke(); }
+      ctx.fillStyle = QUERY;
+      ctx.beginPath(); ctx.arc(qx, qy, 6, 0, 7); ctx.fill();
+      ctx.font = "600 15px " + getComputedStyle(document.body).fontFamily;
+      // Put the label on the edge of the sphere, joined to the query by a thin line, clear of the documents.
+      const left = qx < w / 2, lx = w / 2 + (left ? -1 : 1) * size * 0.72, ly = qy;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(qx, qy); ctx.lineTo(lx, ly); ctx.stroke();
+      ctx.textAlign = left ? "right" : "left";
+      ctx.lineWidth = 4; ctx.strokeStyle = "#fff";
+      ctx.strokeText("query", lx + (left ? -5 : 5), ly + 5);
+      ctx.fillText("query", lx + (left ? -5 : 5), ly + 5);
+      ctx.textAlign = "left";
+    }
+  }
+  showTip();
+  if (!still && !drag && !pointer) turn += 0.0015;
+  requestAnimationFrame(draw);
+}
+
+function showTip() {
+  const box = canvas.getBoundingClientRect();
+  let best = null, nearest = 14;  // pixels: larger than the marker, so it is easy to hit
+  if (pointer && !drag) for (const p of drawn) {
+    const distance = Math.hypot(p.x - (pointer.x - box.left), p.y - (pointer.y - box.top));
+    if (distance <= nearest) { nearest = distance; best = p; }
+  }
+  $("tip").hidden = !best;
+  if (!best) return;
+  $("tip").textContent = `${best.d.id}, ${best.d.topic}: ${best.d.text.slice(0, 140)}`;
+  $("tip").style.left = Math.min(pointer.x + 14, innerWidth - 340) + "px";
+  $("tip").style.top = pointer.y + 16 + "px";
+}
+
+canvas.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, turn, tilt }; canvas.setPointerCapture(e.pointerId); };
+canvas.onpointermove = e => {
+  pointer = { x: e.clientX, y: e.clientY };
+  if (drag) { turn = drag.turn + (e.clientX - drag.x) / 150; tilt = drag.tilt + (e.clientY - drag.y) / 150; }
+};
+canvas.onpointerup = canvas.onpointercancel = () => { drag = null; };
+canvas.onpointerleave = () => { pointer = null; };
+
+// ---------- Controls ----------
+$("form").onsubmit = e => { e.preventDefault(); search(); };
+$("k").oninput = search;
+$("baseline").onchange = search;
+for (const example of EXAMPLES) {
+  const button = make("button", "", example);
+  button.type = "button";
+  button.onclick = () => { $("q").value = example; search(); };
+  $("examples").append(button);
+}
+for (const [name, topic] of Object.entries(TOPICS)) {
+  const corners = topic.shape === "circle" ? '<circle r="1"/>' : `<polygon points="${CORNERS[topic.shape].join(" ")}"/>`;
+  const entry = make("span", "", "");
+  entry.innerHTML = `<svg viewBox="-1.25 -1.25 2.5 2.5" fill="${topic.color}" aria-hidden="true">${corners}</svg>${name}`;
+  $("legend").append(entry);
+}
+search();
+draw();
+</script>
+</body>
+</html>
