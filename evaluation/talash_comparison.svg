@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="420" viewBox="0 0 850 420">
+<rect width="850" height="420" fill="#f5f8f7"/>
+<g font-family="Calibri,Arial,sans-serif" fill="#173447">
+<text x="28" y="39" font-size="25" font-weight="bold">Mean Precision at 5 (%)</text>
+<text x="200" y="92" text-anchor="end" font-size="19">Raw keywords</text>
+<rect x="220" y="68" width="312.00" height="35" fill="#007e79"/>
+<text x="542.00" y="92" font-size="19" font-weight="bold">24.0%</text>
+<text x="200" y="157" text-anchor="end" font-size="19">Cleaned keywords</text>
+<rect x="220" y="133" width="433.33" height="35" fill="#007e79"/>
+<text x="663.33" y="157" font-size="19" font-weight="bold">33.3%</text>
+<text x="200" y="222" text-anchor="end" font-size="19">LSA k=20</text>
+<rect x="220" y="198" width="329.33" height="35" fill="#007e79"/>
+<text x="559.33" y="222" font-size="19" font-weight="bold">25.3%</text>
+<text x="200" y="287" text-anchor="end" font-size="19">LSA k=150</text>
+<rect x="220" y="263" width="468.00" height="35" fill="#007e79"/>
+<text x="698.00" y="287" font-size="19" font-weight="bold">36.0%</text>
+<text x="200" y="352" text-anchor="end" font-size="19">LSA k=200</text>
+<rect x="220" y="328" width="468.00" height="35" fill="#007e79"/>
+<text x="698.00" y="352" font-size="19" font-weight="bold">36.0%</text>
+</g></svg>

@@ -1,0 +1,17 @@
+[
+  {"id":"Q01","query":" کرکٹ میں وکٹیں لینے والے بولرز","relevant":["T007","T036","T050","T052","T084","T091","T096"],"note":"Explicitly reports wickets taken by players."},
+  {"id":"Q02","query":"hockey ki intizamiya mein purane khilariyon ko shamil karna","relevant":["T010"],"note":"Former players included in hockey administration."},
+  {"id":"Q03","query":"ٹینس کے سیمی فائنل میں کن کھلاڑیوں کا سامنا ہوگا","relevant":["T016","T034"],"note":"Names potential tennis semifinal opponents."},
+  {"id":"Q04","query":"cricket ka match barish ya kisi wajah se ruk jaye to faisla kaise hota hai","relevant":["T055"],"note":"Duckworth Lewis decision when play is interrupted."},
+  {"id":"Q05","query":"موبائل فون کی بیٹری ختم ہو جانا","relevant":["T193","T194"],"note":"Battery depleted or switching to a second battery."},
+  {"id":"Q06","query":"Android par chalne wale smartphone ke model","relevant":["T157","T166","T177"],"note":"Named Android smartphones."},
+  {"id":"Q07","query":"کمپیوٹر میں اردو زبان کو فروغ دینے کا ادارہ","relevant":["T112"],"note":"Institution promoting Urdu use on computers."},
+  {"id":"Q08","query":"web par matlooba alfaaz dhoondne ke liye search engine ka index","relevant":["T161"],"note":"Web search box and indexed terms."},
+  {"id":"Q09","query":"تعلیم کے لیے مستحق طلبہ کو مالی مدد یا وظیفہ","relevant":["T228","T240","T241","T300"],"note":"Student scholarships or stipends."},
+  {"id":"Q10","query":"imtehan ke nataij ka ilan","relevant":["T223"],"note":"Announcement of examination results."},
+  {"id":"Q11","query":"غیر موسمی بارش سے فصلوں کا نقصان","relevant":["T304","T310","T312","T316","T317","T320","T321","T332"],"note":"Rain-related crop damage and assessment."},
+  {"id":"Q12","query":"Pakistan mein barish ki peshangoi","relevant":["T368","T370","T372","T396"],"note":"Forecasts explicitly identifying Pakistan or its regions."},
+  {"id":"Q13","query":"بارش کی وجہ سے سڑکوں پر پانی اور ٹریفک کی رکاوٹ","relevant":["T306","T318","T319","T331"],"note":"Rain-related road flooding or disruption."},
+  {"id":"Q14","query":"garmi ki wajah se pani ki kami","relevant":["T328","T329","T349"],"note":"Water shortages linked to summer heat."},
+  {"id":"Q15","query":"موسمی تبدیلی سے سیلاب اور خشک سالی کے خطرات","relevant":["T356"],"note":"Climate change explicitly linked to floods and drought."}
+]
