@@ -10,7 +10,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent / "Talash"))
 from preprocessing import fit, known_query, literal_tokens, load_index, read
 
-DEFAULT_K = 20  # provisional (best topic agreement in math_checks.py), until precision at 5 is measured
+DEFAULT_K = 150  # best mean precision at 5 on the 15 labelled queries (36.0%), tied with k = 200
 
 A, vectorizer, ids = load_index()  # A is terms x documents, sparse
 rows = read("Talash_400.csv")      # row j describes column j of A

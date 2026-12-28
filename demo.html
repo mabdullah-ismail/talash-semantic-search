@@ -94,7 +94,7 @@
       <div class="legend" id="legend"></div>
       <div class="k">
         <output id="kval" for="k"></output>
-        <input id="k" type="range" min="0" max="8" step="1" aria-label="Number of singular values kept">
+        <input id="k" type="range" min="0" max="9" step="1" aria-label="Number of singular values kept">
         <p class="note" id="kept"></p>
       </div>
     </section>
@@ -104,7 +104,7 @@
 
 <script>
 const $ = id => document.getElementById(id);
-const K_STEPS = [3, 5, 10, 20, 50, 100, 200, 300, 400];
+const K_STEPS = [3, 5, 10, 20, 50, 100, 150, 200, 300, 400];
 const EXAMPLES = ["test series", "cricket match", "کتاب", "mausam", "university admission"];
 const QUERY = "#c22f1c";
 // Colour and shape both mark the topic, so it can be read without colour.
@@ -122,7 +122,7 @@ const CORNERS = {
 };
 
 let data = null, latest = 0;
-$("k").value = K_STEPS.indexOf(20);
+$("k").value = K_STEPS.indexOf(150);
 
 // ---------- Search ----------
 async function search() {

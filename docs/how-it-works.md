@@ -67,7 +67,7 @@ A\_k is the closest rank-k matrix to A (the Eckart-Young theorem). The error is 
 
 ## How one search works
 
-A query is treated as a very short document: it is cleaned, projected into concept space and compared with every document by angle. Here is “test series” with k = 20.
+A query is treated as a very short document: it is cleaned, projected into concept space and compared with every document by angle. Here is “test series” with k = 20, a small value that shows the effect of LSA most clearly. The default is k = 150; [Choosing k](#choosing-k) explains why.
 
 1. **Clean and weigh.** The query becomes a vector q of 2,696 numbers. All are zero except “series” = 0.76 and “test” = 0.65.
 2. **Project.** Multiplying by U\_kᵀ turns q into 20 concept coordinates. Documents go through the same U\_kᵀ, which gives Σ\_k V\_kᵀ, so both are in the same space.
@@ -84,16 +84,32 @@ The top result is document T096: “Jab ke inho ne 356 one day matches mein kul 
 
 ## Choosing k
 
-We use k = 20 for now. Shazim’s labelled test queries will decide the final value.
+We use k = 150. Shazim labelled the relevant documents for 15 test queries, and we measured precision at 5: the share of the first five results that are relevant, averaged over the queries.
+
+![Line chart of mean precision at 5 against k: 4.0% at k = 5, 25.3% at k = 20, 36.0% at k = 150 and from 200 to 300, 33.3% at k = 400. Cleaned keywords score 33.3% and the maximum possible is 50.7%](precision-vs-k.png)
+
+| Method | Relevant results in top 5 (of 75) | Mean precision at 5 |
+| --- | --- | --- |
+| Words as typed | 18 | 24.0% |
+| Cleaned words | 25 | 33.3% |
+| LSA, k = 20 | 19 | 25.3% |
+| LSA, k = 150 or 200 | 27 | 36.0% |
+| LSA, k = 400 | 25 | 33.3% |
+
+- **The maximum possible score is 50.7%, not 100%.** 13 of the 15 queries have fewer than five relevant documents, so at most 38 of the 75 places can be filled correctly.
+- **The gain is small.** LSA at k = 150 finds two more relevant results than cleaned words. The same queries were used to choose k, so new queries are needed to confirm it.
+- **The choice is a trade-off.** At k = 20, “test series” brings up T096 and T074, which share no word with the query. At k = 150 all five results share a word with it, and those two fall to ranks 177 and 31.
+
+Before the labels existed we used k = 20, because it gave the best topic agreement among nearest documents:
 
 ![Bar chart of topic agreement by k: highest at k = 20, 91.5%, falling to 66.5% at k = 200](choosing-k.png)
 
 “Kept of A” is the share of the squared singular values that remains. It rises slowly, with no point where a small k captures most of A, so it cannot choose k for us. Search quality has to.
 
 - **Too small:** different ideas are squeezed into the same few concepts.
-- **Too large:** LSA goes back to behaving like keyword search. At k = 100, T096 falls from 1st to 40th place for “test series”.
+- **Too large:** LSA goes back to behaving like keyword search. At k = 400 it scores the same 33.3% as cleaned words.
 
-Sharing a topic is only a rough sign of relevance, because two sports texts can be about completely different things.
+Sharing a topic is only a rough sign of relevance, because two sports texts can be about completely different things. That is why the labelled queries decided k.
 
 ## The code, file by file
 
@@ -139,14 +155,15 @@ The map shows only the first 3 of the k directions, so two points that look clos
 
 A good order for presenting:
 
-1. Search “test series” at k = 20. The top two LSA results contain neither word.
+1. Search “test series” at k = 150, the default. All five LSA results share a word with the query. Move k to 20, and the top two results contain neither word. Explain the trade-off: k = 20 makes looser connections, but k = 150 scores better on the labelled queries.
 2. Move k to 400 and choose “cleaned words”. The two lists become identical, which shows that dropping singular values makes the difference.
-3. Set k back to 20 and search "کتاب". “Words as typed” finds nothing, while “cleaned words” works. This shows the value of the cleaning, not of LSA.
+3. Set k back to 150 and search "کتاب". “Words as typed” finds nothing, while “cleaned words” works. This shows the value of the cleaning, not of LSA.
 
 ## Limits and what is left
 
-The system works, but we have not yet measured whether LSA beats keyword search overall.
+On our 15 labelled queries LSA scores slightly higher than keyword search on cleaned words, but the test is too small to call this a general result.
 
+- **No proof of matching without shared words.** At k = 20 and k = 150, every labelled relevant document in LSA’s top five shares at least one cleaned word with its query. “test series” shows the effect, but it is not one of the labelled queries.
 - **Small collection.** 1,959 of the 2,696 words appear in only one document, so LSA has little evidence about them.
 - **Little change for common words.** For “hockey” or “exam”, all five top LSA results already contain the word.
 - **Unknown words.** If no query word is in the vocabulary, LSA cannot search, and the page says so.
@@ -154,9 +171,9 @@ The system works, but we have not yet measured whether LSA beats keyword search 
 
 Still to do before submission on Dec 29, 2026:
 
-- [ ] Write 10 to 15 test queries and label the relevant documents by hand (Shazim)
-- [ ] Measure precision at 5 for keyword search and LSA at several k values (Shazim)
-- [ ] Set the final k from those results (Abdullah)
+- [x] Write 10 to 15 test queries and label the relevant documents by hand (Shazim)
+- [x] Measure precision at 5 for keyword search and LSA at several k values (Shazim)
+- [x] Set the final k from those results (Abdullah)
 - [ ] Finish the report and slides (Shazim)
 
 ## Linear algebra terms and where we use them
