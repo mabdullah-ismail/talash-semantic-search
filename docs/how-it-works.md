@@ -15,7 +15,7 @@ The main idea of LSA: words that appear in similar documents probably have relat
 
 ## The pipeline
 
-![Pipeline: texts are cleaned, turned into a TF-IDF matrix and factorised by SVD; each query is cleaned, projected into the same k concepts and ranked by cosine](pipeline.png)
+![Pipeline: texts are cleaned, turned into a TF-IDF matrix and factorised by SVD; each query is cleaned, projected into the same k concepts and ranked by cosine](images/pipeline.png)
 
 The top row runs once, before any search. The bottom row runs for every query and must use the same cleaning rules and the same concepts, otherwise the comparison would be meaningless.
 
@@ -86,7 +86,7 @@ The top result is document T096: “Jab ke inho ne 356 one day matches mein kul 
 
 We use k = 150. Shazim labelled the relevant documents for 15 test queries, and we measured precision at 5: the share of the first five results that are relevant, averaged over the queries.
 
-![Line chart of mean precision at 5 against k: 4.0% at k = 5, 25.3% at k = 20, 36.0% at k = 150 and from 200 to 300, 33.3% at k = 400. Cleaned keywords score 33.3% and the maximum possible is 50.7%](precision-vs-k.png)
+![Line chart of mean precision at 5 against k: 4.0% at k = 5, 25.3% at k = 20, 36.0% at k = 150 and from 200 to 300, 33.3% at k = 400. Cleaned keywords score 33.3% and the maximum possible is 50.7%](images/precision-vs-k.png)
 
 | Method | Relevant results in top 5 (of 75) | Mean precision at 5 |
 | --- | --- | --- |
@@ -102,7 +102,7 @@ We use k = 150. Shazim labelled the relevant documents for 15 test queries, and 
 
 Before the labels existed we used k = 20, because it gave the best topic agreement among nearest documents:
 
-![Bar chart of topic agreement by k: highest at k = 20, 91.5%, falling to 66.5% at k = 200](choosing-k.png)
+![Bar chart of topic agreement by k: highest at k = 20, 91.5%, falling to 66.5% at k = 200](images/choosing-k.png)
 
 “Kept of A” is the share of the squared singular values that remains. It rises slowly, with no point where a small k captures most of A, so it cannot choose k for us. Search quality has to.
 
@@ -113,7 +113,7 @@ Sharing a topic is only a rough sign of relevance, because two sports texts can 
 
 ## The code, file by file
 
-All ranking happens in `search.py`; the other files feed it, check it or display it. The code is in the [private GitHub repo](https://github.com/mabdullah-ismail/talash-semantic-search).
+All ranking happens in `search.py`; the other files feed it, check it or display it. The code is in the [GitHub repo](https://github.com/mabdullah-ismail/talash-semantic-search).
 
 | File | What it does |
 | --- | --- |
@@ -124,6 +124,7 @@ All ranking happens in `search.py`; the other files feed it, check it or display
 | `math_checks.py` | Tests the linear algebra facts on our matrix and prints the results for each k |
 | `app.py` | A small local web server that passes searches to `search.py` |
 | `demo.html` | The page you see: results, map and slider |
+| `evaluation/` | Test queries, relevance labels, scores and the script that computes them (Shazim) |
 
 The functions in `search.py`:
 
@@ -159,7 +160,7 @@ A good order for presenting:
 2. Move k to 400 and choose “cleaned words”. The two lists become identical, which shows that dropping singular values makes the difference.
 3. Set k back to 150 and search "کتاب". “Words as typed” finds nothing, while “cleaned words” works. This shows the value of the cleaning, not of LSA.
 
-## Limits and what is left
+## Limits
 
 On our 15 labelled queries LSA scores slightly higher than keyword search on cleaned words, but the test is too small to call this a general result.
 
@@ -168,13 +169,6 @@ On our 15 labelled queries LSA scores slightly higher than keyword search on cle
 - **Little change for common words.** For “hockey” or “exam”, all five top LSA results already contain the word.
 - **Unknown words.** If no query word is in the vocabulary, LSA cannot search, and the page says so.
 - **High scores are not proof.** With a small k, many documents get high cosine scores. Use the ranking, not the score, to judge results.
-
-Still to do before submission on Dec 29, 2026:
-
-- [x] Write 10 to 15 test queries and label the relevant documents by hand (Shazim)
-- [x] Measure precision at 5 for keyword search and LSA at several k values (Shazim)
-- [x] Set the final k from those results (Abdullah)
-- [ ] Finish the report and slides (Shazim)
 
 ## Linear algebra terms and where we use them
 
