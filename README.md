@@ -9,7 +9,7 @@
 
 We built it for our Linear Algebra course to answer one question: **can linear algebra find documents that keyword search misses?**
 
-**[Open the website](https://mabdullah-ismail.github.io/talash-semantic-search/)** · **[Report](report/Talash_Report.pdf)** · **[Slides](report/Talash_Presentation.pdf)** · **[How it works, step by step](docs/how-it-works.md)**
+**[Open the website](https://illustrious-macaron-7ca7d7.netlify.app/)** · **[Report](report/Talash_Report.pdf)** · **[Slides](report/Talash_Presentation.pdf)** · **[How it works, step by step](docs/how-it-works.md)**
 
 ## See it work
 
@@ -19,7 +19,7 @@ The demo compares keyword search with Latent Semantic Analysis (LSA) and draws a
 
 ## The website
 
-**https://mabdullah-ismail.github.io/talash-semantic-search/** walks through the mathematics in six steps, with nothing to install: a small example solved by hand, the TF-IDF matrix, the SVD and its eigenvalues, the choice of k, a live search with every number of the score shown, and the results.
+**https://illustrious-macaron-7ca7d7.netlify.app/** walks through the mathematics in six steps, with nothing to install: a small example solved by hand, the TF-IDF matrix, the SVD and its eigenvalues, the choice of k, a live search with every number of the score shown, and the results.
 
 NumPy computes the SVD once. The browser does the rest from `docs/talash.js`, which follows the same rules as `search.py`. To use it without internet, open `docs/index.html` from a copy of this repo.
 
