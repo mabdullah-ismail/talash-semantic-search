@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talash: Urdu search with linear algebra</title>
+<meta name="description" content="A search engine for Urdu and Roman Urdu built on the singular value decomposition, with every step of the mathematics shown on real data.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230b4a2c'/><circle cx='14' cy='14' r='7' fill='none' stroke='%23b9efcb' stroke-width='3'/><path d='M19 19l7 7' stroke='%23b9efcb' stroke-width='3' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band">
+  <div class="title">
+    <div>
+      <h1>Talash</h1>
+      <p>A search engine for Urdu and Roman Urdu, built from one matrix and its singular value decomposition.</p>
+    </div>
+    <span class="wordmark" lang="ur" dir="rtl" aria-hidden="true">تلاش</span>
+  </div>
+  <dl id="facts"></dl>
+</header>
+<nav class="band" id="tabs" aria-label="Steps"></nav>
+<main class="band" id="main"><p>Loading the matrix…</p></main>
+<footer class="band">
+  <p>Abdullah Ismail, Sidrah Naz and Shazim. Linear Algebra, Section A.
+    <a href="https://github.com/mabdullah-ismail/talash-semantic-search">Code, report and slides</a></p>
+  <p>Texts: <a href="https://github.com/google-research-datasets/dakshina">Dakshina</a> (CC BY-SA 4.0),
+    <a href="https://universaldependencies.org/treebanks/ur_udtb/index.html">UD Urdu UDTB</a> (CC BY-NC-SA 4.0) and
+    <a href="https://doi.org/10.24432/C58325">Roman Urdu Data Set</a> (CC BY 4.0), for noncommercial study.
+    <a href="https://github.com/mabdullah-ismail/talash-semantic-search/blob/main/Talash/DATA_LICENSES.md">Full credits and changes</a></p>
+  <p>NumPy computed the SVD. Everything else on this page is calculated in your browser.</p>
+</footer>
+<div id="tip" hidden></div>
+<noscript>This page needs JavaScript.</noscript>
+<script src="data.js"></script>
+<script src="talash.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

@@ -9,13 +9,19 @@
 
 We built it for our Linear Algebra course to answer one question: **can linear algebra find documents that keyword search misses?**
 
-**[Report](report/Talash_Report.pdf)** · **[Slides](report/Talash_Presentation.pdf)** · **[How it works, step by step](docs/how-it-works.md)**
+**[Open the website](https://mabdullah-ismail.github.io/talash-semantic-search/)** · **[Report](report/Talash_Report.pdf)** · **[Slides](report/Talash_Presentation.pdf)** · **[How it works, step by step](docs/how-it-works.md)**
 
 ## See it work
 
 ![Demo: searching "test series" while k changes from 150 to 20 and back](docs/images/demo.gif)
 
 The demo compares keyword search with Latent Semantic Analysis (LSA) and draws all 400 documents in concept space. Here **k** is the number of concepts kept. At k = 20, the top two results for "test series" are cricket texts that contain neither word. At k = 150, every result shares a word with the query, and accuracy on our test queries is higher. That trade-off is the heart of the project.
+
+## The website
+
+**https://mabdullah-ismail.github.io/talash-semantic-search/** walks through the mathematics in six steps, with nothing to install: a small example solved by hand, the TF-IDF matrix, the SVD and its eigenvalues, the choice of k, a live search with every number of the score shown, and the results.
+
+NumPy computes the SVD once. The browser does the rest from `docs/talash.js`, which follows the same rules as `search.py`. To use it without internet, open `docs/index.html` from a copy of this repo.
 
 ## The problem
 
@@ -109,11 +115,12 @@ python evaluation/evaluate_talash.py --project . --gold evaluation/talash_gold.j
 ├── app.py, demo.html     demo page and its local server
 ├── search.py             SVD, projection and cosine ranking
 ├── math_checks.py        tests of the linear algebra facts
+├── build_site.py         writes docs/data.js, the data behind the website
 ├── Talash/               400 texts, cleaning rules and the TF-IDF matrix
 ├── evaluation/           test queries, relevance labels, scores and scripts
 ├── report/               report, slides and proposal
 │   └── originals/        first versions of the report and slides
-└── docs/                 step-by-step explanation and images
+└── docs/                 the website, step-by-step explanation and images
 ```
 
 ## Team
